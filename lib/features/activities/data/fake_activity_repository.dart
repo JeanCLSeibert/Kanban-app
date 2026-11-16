@@ -12,9 +12,9 @@ class FakeActivityRepository implements ActivityRepository {
 
   static const List<Activity> _activities = [
     Activity(
-      id: '1',
+      activtyId: '1',
       name: 'Desenvolver Kanban',
-      status: ActivityStatus.inProgress,
+      status: ActivityStatus.planned,
       plannedHours: 8.0,
       spentHours: 2.4,
     ),

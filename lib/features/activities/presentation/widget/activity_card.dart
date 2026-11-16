@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:kanban/app/theme/app_colors.dart';
-import '../../theme/app_spacing.dart';
+import 'package:kanban/features/progress/presentation/widget/change_progress_button.dart';
+import '../../../../app/theme/app_spacing.dart';
 import 'package:kanban/features/activities/domain/activity.dart';
 import 'package:kanban/features/activities/domain/activity_status.dart';
 
 class ActivityCard extends StatelessWidget {
-  const ActivityCard({super.key, required this.activity});
+  const ActivityCard({super.key, required this.activity, this.isInProgress=false, this.onInProgressToggle});
 
   final Activity activity;
+  final bool isInProgress;
+  final VoidCallback? onInProgressToggle;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+
+    final status = isInProgress ? ActivityStatus.inProgress : activity.status;
 
     return Card(
       elevation: 2,
@@ -24,12 +29,18 @@ class ActivityCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              activity.name,
-              style: textTheme.titleMedium?.copyWith(
-                color: AppColors.navy,
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Text(
+                  activity.name,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: AppColors.navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Spacer(),
+                ChangeProgressButton(activityName: activity.name, isInProgress: isInProgress, onPressed: onInProgressToggle!)
+              ]
             ),
             const SizedBox(height: AppSpacing.xs),
             Row(
@@ -37,11 +48,11 @@ class ActivityCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(activity.status),
+                    color: _getStatusColor(status),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    activity.status.label,
+                    status.label,
                     style: const TextStyle(color: Colors.white, fontSize: 10),
                   ),
                 ),

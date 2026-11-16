@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kanban/features/activities/data/fake_activity_repository.dart';
 import 'package:kanban/features/profile/presentation/pages/profile_page.dart';
+import 'package:kanban/features/project/presentation/pages/project_page.dart';
 
 import '../common/widgets/coming_soon_view.dart';
 import '../../features/home/presentation/pages/home_page.dart';
@@ -17,8 +18,9 @@ class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
   static const List<Widget> _tabs = [
-    HomePage(repository: FakeActivityRepository(),),
-    ComingSoonView(title: 'Projeto', icon: Icons.explore_outlined),
+    HomePage(),
+    //ComingSoonView(title: 'Projeto', icon: Icons.explore_outlined),
+    ProjectPage(repository: FakeActivityRepository()),
     ProfilePage(),
   ];
 
