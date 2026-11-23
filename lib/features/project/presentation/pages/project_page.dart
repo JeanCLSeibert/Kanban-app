@@ -3,7 +3,7 @@ import 'package:kanban/features/activities/presentation/widget/activity_card.dar
 import 'package:kanban/app/theme/app_colors.dart';
 import 'package:kanban/features/activities/domain/activity.dart';
 import 'package:kanban/features/activities/domain/activity_repository.dart';
-import 'package:kanban/features/profile/presentation/profile_scope.dart';
+import 'package:kanban/features/profile/presentation/profile_controller.dart';
 import 'package:kanban/features/progress/presentation/progress_controller.dart';
 import 'package:provider/provider.dart';
 
@@ -30,7 +30,7 @@ class _ProjectPageState extends State<ProjectPage> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final profile = ProfileScope.of(context).profile;
+    final profile = context.watch<ProfileController>().profile;
     final inProgress = context.watch<ProgressController>();
 
     return Padding(

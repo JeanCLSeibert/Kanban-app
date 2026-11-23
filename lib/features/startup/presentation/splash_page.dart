@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../app/common/widgets/image_card.dart';
-
 import '../../../app/common/widgets/gold_accent.dart';
 import '../../../app/routes/fade_route.dart';
 import '../../../app/shell/app_shell.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../onboarding/data/onboarding_storage.dart';
 import '../../onboarding/presentation/onboarding_page.dart';
+import '../../profile/presentation/profile_controller.dart';
+import '../../progress/presentation/progress_controller.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -88,6 +90,11 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
     if (!mounted) {
       return;
     }
+
+    await (
+      context.read<ProfileController>().load(),
+      context.read<ProgressController>().load(),
+    ).wait;
 
     _goTo(completed ? const AppShell() : const OnboardingPage());
   }

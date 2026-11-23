@@ -6,6 +6,7 @@ import 'package:kanban/features/activities/domain/activity.dart';
 import 'package:kanban/features/activities/domain/activity_repository.dart';
 import 'package:kanban/features/profile/domain/entities/profile.dart';
 import 'package:kanban/features/profile/presentation/pages/profile_form_page.dart';
+import 'package:kanban/features/profile/presentation/profile_controller.dart';
 import 'package:kanban/features/profile/presentation/profile_scope.dart';
 import 'package:kanban/features/profile/presentation/widgets/profile_prompt_card.dart';
 import 'package:kanban/features/progress/presentation/progress_controller.dart';
@@ -52,7 +53,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final profile = ProfileScope.of(context).profile;
+    final profile = context.watch<ProfileController>().profile;
     final inProgress = context.watch<ProgressController>();
 
     return Padding(
