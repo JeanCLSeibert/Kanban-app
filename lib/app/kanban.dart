@@ -1,25 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:kanban/app/theme/app_theme.dart';
+import 'package:kanban/features/activities/domain/activity_repository.dart';
 import 'package:kanban/features/explore/presentation/explore_controller.dart';
 import 'package:kanban/features/profile/data/local_profile_repository.dart';
 import 'package:kanban/features/profile/domain/repositories/profile_repository.dart';
 import 'package:kanban/features/profile/presentation/profile_controller.dart';
 import 'package:kanban/features/progress/data/repositories/sqlite_progress_repository.dart';
-import 'package:kanban/features/progress/domain/repositories/progress_repository.dart';
 import 'package:kanban/features/progress/presentation/progress_controller.dart';
 import 'package:provider/provider.dart';
 import '../features/startup/presentation/splash_page.dart';
 
 class KanbanApp extends StatelessWidget {
-  const KanbanApp({super.key, this.profileRepository});
+  const KanbanApp({
+    super.key,
+    this.profileRepository,
+    required this.activityRepository,
+  });
 
   final ProfileRepository? profileRepository;
+  final ActivityRepository activityRepository;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<ActivityRepository>.value(
+          value: activityRepository,
+        ),
         ChangeNotifierProvider<ProfileController>(
           create: (_) => ProfileController(
             profileRepository ?? LocalProfileRepository(),

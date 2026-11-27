@@ -68,9 +68,9 @@ class ProfileSummaryCard extends StatelessWidget {
               runSpacing: AppSpacing.sm,
               children: [
                 Text(
-                      project == null ? 'Projeto não informado' : project,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
+                  project ?? 'Projeto não informado',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),

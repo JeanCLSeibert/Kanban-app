@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:kanban/app/common/widgets/project_header.dart';
 import 'package:kanban/features/activities/presentation/widget/activity_card.dart';
-import 'package:kanban/app/theme/app_colors.dart';
 import 'package:kanban/features/activities/domain/activity.dart';
 import 'package:kanban/features/activities/domain/activity_repository.dart';
 import 'package:kanban/features/profile/presentation/profile_controller.dart';
@@ -8,11 +8,9 @@ import 'package:kanban/features/progress/presentation/progress_controller.dart';
 import 'package:provider/provider.dart';
 
 class ProjectPage extends StatefulWidget {
-
   const ProjectPage({super.key, required this.repository});
 
   final ActivityRepository repository;
-
 
   @override
   State<ProjectPage> createState() => _ProjectPageState();
@@ -24,12 +22,20 @@ class _ProjectPageState extends State<ProjectPage> {
   @override
   void initState() {
     super.initState();
+    _reloadActivities();
+  }
+
+  void _reloadActivities() {
     _activitiesFuture = widget.repository.fetchCurrentProject();
+  }
+
+  Future<void> _refreshActivities() async {
+    setState(_reloadActivities);
+    await _activitiesFuture;
   }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final profile = context.watch<ProfileController>().profile;
     final inProgress = context.watch<ProgressController>();
 
@@ -40,11 +46,9 @@ class _ProjectPageState extends State<ProjectPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (profile.project != null)
-            Text(
-              'Projeto: ${profile.project}',
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.navy.withValues(alpha: 0.7),
-              ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: ProjectHeader(projectName: profile.project!),
             ),
           FutureBuilder<List<Activity>>(
             future: _activitiesFuture,
@@ -61,12 +65,30 @@ class _ProjectPageState extends State<ProjectPage> {
               if (activities.isEmpty) {
                 return const Text('Nenhuma atividade encontrada');
               }
-              final activity = activities.first;
-              return Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: ActivityCard(activity: activity, isInProgress: inProgress.isInProgress(activity.activtyId), onInProgressToggle: (){
-                  context.read<ProgressController>().forward(activity);
-                  },),
+              return Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _refreshActivities,
+                  child: ListView(
+                    padding: const EdgeInsets.only(top: 8, bottom: 24),
+                    children: [
+                      for (final activity in activities)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: ActivityCard(
+                            activity: activity,
+                            isInProgress: inProgress.isInProgress(
+                              activity.activtyId,
+                            ),
+                            onInProgressToggle: () {
+                              context.read<ProgressController>().forward(
+                                activity,
+                              );
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               );
             },
           ),

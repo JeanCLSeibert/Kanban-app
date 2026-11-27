@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../app/common/widgets/section_header.dart';
-import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_layout.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../domain/entities/profile.dart';
-import '../profile_scope.dart';
+import '../profile_controller.dart';
 import '../widgets/discard_changes_dialog.dart';
 import '../widgets/profile_privacy_note.dart';
 
@@ -33,7 +33,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
   @override
   void initState() {
     super.initState();
-    _original = ProfileScope.read(context).profile;
+    _original = context.read<ProfileController>().profile;
     _draft = _original;
     _nameController = TextEditingController(text: _original.name ?? '');
     _projectController = TextEditingController(text: _original.project ?? '');
@@ -77,7 +77,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
 
     setState(() => _isSaving = true);
     final messenger = ScaffoldMessenger.of(context);
-    final controller = ProfileScope.read(context);
+    final controller = context.read<ProfileController>();
 
     try {
       await controller.save(_draft);
@@ -193,6 +193,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
       onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
     );
   }
+
   Widget _buildProjectField() {
     return TextFormField(
       controller: _projectController,
@@ -212,7 +213,6 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
       onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
     );
   }
-
 
   Widget _buildSaveButton(double horizontalPadding) {
     return SafeArea(

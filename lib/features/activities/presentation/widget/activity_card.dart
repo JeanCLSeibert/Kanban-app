@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:kanban/app/theme/app_colors.dart';
 import 'package:kanban/features/progress/presentation/widget/change_progress_button.dart';
+
 import '../../../../app/theme/app_spacing.dart';
+
 import 'package:kanban/features/activities/domain/activity.dart';
 import 'package:kanban/features/activities/domain/activity_status.dart';
 
 class ActivityCard extends StatelessWidget {
-  const ActivityCard({super.key, required this.activity, this.isInProgress=false, this.onInProgressToggle});
+  const ActivityCard({
+    super.key,
+    required this.activity,
+    this.isInProgress = false,
+    this.onInProgressToggle,
+  });
 
   final Activity activity;
   final bool isInProgress;
@@ -20,9 +27,7 @@ class ActivityCard extends StatelessWidget {
 
     return Card(
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),
         child: Column(
@@ -31,22 +36,33 @@ class ActivityCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
-                  activity.name,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: AppColors.navy,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    activity.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: AppColors.navy,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                ChangeProgressButton(activityName: activity.name, isInProgress: isInProgress, onPressed: onInProgressToggle!)
-              ]
+                const SizedBox(width: AppSpacing.sm),
+                ChangeProgressButton(
+                  activityName: activity.name,
+                  isInProgress: isInProgress,
+                  onPressed: onInProgressToggle ?? () {},
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.xs),
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: _getStatusColor(status),
                     borderRadius: BorderRadius.circular(6),
@@ -77,8 +93,6 @@ class ActivityCard extends StatelessWidget {
         return AppColors.gold;
       case ActivityStatus.done:
         return Colors.green;
-      default:
-        return AppColors.primary;
     }
   }
 }

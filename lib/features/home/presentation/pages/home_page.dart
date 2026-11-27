@@ -1,155 +1,206 @@
 import 'package:flutter/material.dart';
-import 'package:kanban/features/activities/presentation/widget/activity_card.dart';
-import 'package:kanban/app/theme/app_spacing.dart';
-import 'package:kanban/app/theme/app_colors.dart';
-import 'package:kanban/features/activities/domain/activity.dart';
-import 'package:kanban/features/activities/domain/activity_repository.dart';
-import 'package:kanban/features/profile/domain/entities/profile.dart';
-import 'package:kanban/features/profile/presentation/pages/profile_form_page.dart';
-import 'package:kanban/features/profile/presentation/profile_controller.dart';
-import 'package:kanban/features/profile/presentation/profile_scope.dart';
-import 'package:kanban/features/profile/presentation/widgets/profile_prompt_card.dart';
-import 'package:kanban/features/progress/presentation/progress_controller.dart';
 import 'package:provider/provider.dart';
 
-class HomePage extends StatefulWidget {
+import '../../../../app/common/widgets/section_header.dart';
+import '../../../../app/common/widgets/status_message.dart';
+import '../../../../app/common/widgets/project_header.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_layout.dart';
+import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../activities/presentation/widget/activity_card.dart';
+import '../../../profile/domain/entities/profile.dart';
+import '../../../profile/presentation/profile_controller.dart';
+import '../../../profile/presentation/widgets/profile_prompt_card.dart';
+import '../../../profile/presentation/pages/profile_form_page.dart';
+import '../../../progress/presentation/progress_controller.dart';
 
-  const HomePage({super.key});
+class HomePage extends StatefulWidget {
+  const HomePage({super.key, this.onOpenProject});
+
+  final VoidCallback? onOpenProject;
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  String _getGreeting(Profile? profile) {
-    String greeting;
+  String _greeting(Profile? profile) {
     final hour = DateTime.now().hour;
-    if (hour < 12) {
-      greeting = 'Bom dia';
-    } else if (hour < 18) {
-      greeting = 'Boa tarde';
-    } else {
-      greeting = 'Boa noite';
-    }
-
-    if (profile?.name != null) {
-      return '$greeting, ${profile!.name}!';
-    } else {
-      return '$greeting!';
-    }
+    final period = hour < 12
+        ? 'Bom dia'
+        : (hour < 18 ? 'Boa tarde' : 'Boa noite');
+    return profile?.name == null ? '$period!' : '$period, ${profile!.name}!';
   }
-
 
   void _openProfileForm() {
     Navigator.of(context).push(ProfileFormPage.route());
   }
-  
+
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final profile = context.watch<ProfileController>().profile;
-    final inProgress = context.watch<ProgressController>();
+    final progress = context.watch<ProgressController>();
+    final activeActivities = progress.inProgress;
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = AppLayout.horizontalPadding(width);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _getGreeting(profile),
-            style: textTheme.headlineSmall?.copyWith(
-              color: AppColors.navy,
-              fontWeight: FontWeight.bold,
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 128,
+            backgroundColor: AppColors.background,
+            title: const Text('Kanban'),
+            flexibleSpace: FlexibleSpaceBar(
+              titlePadding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                0,
+                horizontalPadding,
+                AppSpacing.sm,
+              ),
+              title: Text(
+                _greeting(profile),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: AppColors.navy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              background: Container(color: AppColors.background),
             ),
           ),
-          const SizedBox(height: 16.0),
-          if (!profile.isComplete) ...[
-            const SizedBox(height: AppSpacing.md),
-            ProfilePromptCard(onPressed: _openProfileForm),
-          ],
-          const SizedBox(height: 40.0),
-          if (profile.project != null)
-            Text(
-              'Projeto: ${profile.project}',
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.navy.withValues(alpha: 0.7),
-              ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              AppSpacing.md,
+              horizontalPadding,
+              AppSpacing.xl,
             ),
-          inProgress.inProgress.isEmpty
-          ?
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.pause, size: 48),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Você ainda não está executando nenhuma atividade.',
-                    textAlign: TextAlign.center,
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                if (profile.project != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: ProjectHeader(projectName: profile.project!),
                   ),
-                ],
-              ),
+                if (!profile.isComplete)
+                  ProfilePromptCard(onPressed: _openProfileForm),
+                if (!profile.isComplete) const SizedBox(height: AppSpacing.lg),
+                _PrimaryActions(onOpenProject: widget.onOpenProject),
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(
+                  title: 'Atividades em execução',
+                  actionLabel: 'Ver projeto',
+                  onAction: widget.onOpenProject,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ]),
             ),
-          )
-:
-          Expanded(
-            child: ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 24),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+            sliver: SliverToBoxAdapter(
+              child: activeActivities.isEmpty
+                  ? const StatusMessage(
+                      icon: Icons.pause_circle_outline,
+                      message:
+                          'Você ainda não está executando nenhuma atividade. '
+                          'Acesse o projeto para escolher uma.',
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final activity in activeActivities) ...[
+                          ActivityCard(
+                            activity: activity,
+                            isInProgress: true,
+                            onInProgressToggle: () {
+                              progress.forward(activity);
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                        ],
+                        const SizedBox(height: AppSpacing.xl),
+                      ],
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrimaryActions extends StatelessWidget {
+  const _PrimaryActions({required this.onOpenProject});
+
+  final VoidCallback? onOpenProject;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.navy, AppColors.primary],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              'Organize o próximo passo',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Acompanhe atividades, prioridades e progresso do projeto.',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Colors.white.withValues(alpha: 0.88)),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Text(
-                  inProgress.inProgress.length == 1
-                    ? '1 tarefa em execução'
-                    : '${inProgress.inProgress.length} tarefas em execução',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              FilledButton.icon(
+                onPressed: onOpenProject,
+                icon: const Icon(Icons.explore_outlined),
+                label: const Text('Ver projeto'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(148, 48),
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.navy,
                 ),
               ),
-              for (final activity in inProgress.inProgress)
-                ActivityCard(activity: activity, isInProgress: inProgress.isInProgress(activity.activtyId), onInProgressToggle: (){
-                  context.read<ProgressController>().forward(activity);
-                  },
-                )
+              OutlinedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Use o projeto para abrir ou criar uma atividade.',
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.add),
+                label: const Text('Nova atividade'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(148, 48),
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white),
+                ),
+              ),
             ],
-          )),
-         /* FutureBuilder<List<Activity>>(
-            future: _activitiesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const CircularProgressIndicator();
-              }
-
-              if (snapshot.hasError) {
-                return Text('Erro ao carregar atividades');
-              }
-
-              final activities = snapshot.data ?? [];
-              if (activities.isEmpty) {
-                return const Text('Nenhuma atividade em execução encontrada');
-              }
-              final activity = activities.first;
-              return Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: ActivityCard(activity: activity, isInProgress: inProgress.isInProgress(activity.activtyId), onInProgressToggle: (){
-                  context.read<ProgressController>().forward(activity);
-                  },),
-              );
-            },
-          ),*/
+          ),
         ],
       ),
     );
