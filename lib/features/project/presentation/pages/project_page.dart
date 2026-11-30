@@ -3,6 +3,7 @@ import 'package:kanban/app/common/widgets/project_header.dart';
 import 'package:kanban/features/activities/presentation/widget/activity_card.dart';
 import 'package:kanban/features/activities/domain/activity.dart';
 import 'package:kanban/features/activities/domain/activity_repository.dart';
+import 'package:kanban/features/backlog/presentation/pages/backlog_page.dart';
 import 'package:kanban/features/profile/presentation/profile_controller.dart';
 import 'package:kanban/features/progress/presentation/progress_controller.dart';
 import 'package:provider/provider.dart';
@@ -50,6 +51,16 @@ class _ProjectPageState extends State<ProjectPage> {
               padding: const EdgeInsets.only(bottom: 16),
               child: ProjectHeader(projectName: profile.project!),
             ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(BacklogPage.route());
+              },
+              icon: const Icon(Icons.view_kanban_outlined),
+              label: const Text('Abrir backlog'),
+            ),
+          ),
           FutureBuilder<List<Activity>>(
             future: _activitiesFuture,
             builder: (context, snapshot) {

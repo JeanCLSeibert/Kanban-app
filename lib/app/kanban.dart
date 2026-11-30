@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:kanban/app/theme/app_theme.dart';
 import 'package:kanban/features/activities/domain/activity_repository.dart';
+import 'package:kanban/features/backlog/domain/backlog_repository.dart';
 import 'package:kanban/features/explore/presentation/explore_controller.dart';
 import 'package:kanban/features/profile/data/local_profile_repository.dart';
 import 'package:kanban/features/profile/domain/repositories/profile_repository.dart';
@@ -9,6 +10,7 @@ import 'package:kanban/features/profile/presentation/profile_controller.dart';
 import 'package:kanban/features/progress/data/repositories/sqlite_progress_repository.dart';
 import 'package:kanban/features/progress/presentation/progress_controller.dart';
 import 'package:provider/provider.dart';
+
 import '../features/startup/presentation/splash_page.dart';
 
 class KanbanApp extends StatelessWidget {
@@ -16,29 +18,29 @@ class KanbanApp extends StatelessWidget {
     super.key,
     this.profileRepository,
     required this.activityRepository,
+    required this.backlogRepository,
   });
 
   final ProfileRepository? profileRepository;
   final ActivityRepository activityRepository;
+  final BacklogRepository backlogRepository;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<ActivityRepository>.value(
-          value: activityRepository,
-        ),
+        Provider<ActivityRepository>.value(value: activityRepository),
+        Provider<BacklogRepository>.value(value: backlogRepository),
         ChangeNotifierProvider<ProfileController>(
-          create: (_) => ProfileController(
-            profileRepository ?? LocalProfileRepository(),
-          ),
+          create: (_) =>
+              ProfileController(profileRepository ?? LocalProfileRepository()),
         ),
         ChangeNotifierProvider<ProgressController>(
-          create: (_) => ProgressController(
-            SqliteProgressRepository(),
-          ),
+          create: (_) => ProgressController(SqliteProgressRepository()),
         ),
-        ChangeNotifierProvider<ExploreController>(create: (_)=>ExploreController()),
+        ChangeNotifierProvider<ExploreController>(
+          create: (_) => ExploreController(),
+        ),
       ],
       child: MaterialApp(
         title: 'Kanban',
