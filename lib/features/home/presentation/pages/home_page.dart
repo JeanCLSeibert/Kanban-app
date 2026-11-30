@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../activities/domain/activity.dart';
+import '../../../activities/presentation/pages/activity_details_page.dart';
 import '../../../../app/common/widgets/section_header.dart';
 import '../../../../app/common/widgets/status_message.dart';
 import '../../../../app/common/widgets/project_header.dart';
@@ -14,6 +16,8 @@ import '../../../profile/presentation/profile_controller.dart';
 import '../../../profile/presentation/widgets/profile_prompt_card.dart';
 import '../../../profile/presentation/pages/profile_form_page.dart';
 import '../../../progress/presentation/progress_controller.dart';
+import '../../../progress/domain/repositories/progress_repository.dart';
+import '../../../progress/presentation/toggle_activity_execution.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.onOpenProject});
@@ -35,6 +39,29 @@ class _HomePageState extends State<HomePage> {
 
   void _openProfileForm() {
     Navigator.of(context).push(ProfileFormPage.route());
+  }
+
+  Future<void> _toggleProgress(Activity activity) async {
+    try {
+      await toggleActivityExecution(context, activity);
+    } on ProgressRepositoryException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } catch (error) {
+      debugPrint('Falha ao alterar execução da atividade: $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Não foi possível registrar a execução.'),
+            ),
+          );
+      }
+    }
   }
 
   @override
@@ -115,8 +142,20 @@ class _HomePageState extends State<HomePage> {
                           ActivityCard(
                             activity: activity,
                             isInProgress: true,
+                            isBusy: progress.isBusy(activity.activtyId),
+                            spentHours: progress.spentHoursFor(activity),
+                            heroTag: 'activity-home-${activity.activtyId}',
+                            onTap: () {
+                              Navigator.of(context).push(
+                                ActivityDetailsPage.route(
+                                  activity: activity,
+                                  heroTag:
+                                      'activity-home-${activity.activtyId}',
+                                ),
+                              );
+                            },
                             onInProgressToggle: () {
-                              progress.forward(activity);
+                              _toggleProgress(activity);
                             },
                           ),
                           const SizedBox(height: AppSpacing.sm),
@@ -182,15 +221,7 @@ class _PrimaryActions extends StatelessWidget {
                 ),
               ),
               OutlinedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Use o projeto para abrir ou criar uma atividade.',
-                      ),
-                    ),
-                  );
-                },
+                onPressed: onOpenProject,
                 icon: const Icon(Icons.add),
                 label: const Text('Nova atividade'),
                 style: OutlinedButton.styleFrom(

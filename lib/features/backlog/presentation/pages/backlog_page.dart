@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../../app/common/widgets/status_message.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../activities/domain/activity.dart';
+import '../../../activities/presentation/pages/activity_form_page.dart';
 import '../../domain/backlog_item.dart';
 import '../../domain/backlog_repository.dart';
 import '../widgets/backlog_item_card.dart';
@@ -44,6 +46,25 @@ class _BacklogPageState extends State<BacklogPage> {
         SnackBar(
           content: const Text('Obrigado! Item adicionado ao backlog.'),
           backgroundColor: Colors.green.shade700,
+        ),
+      );
+  }
+
+  Future<void> _promoteToActivity(BacklogItem item) async {
+    final activity = await Navigator.of(context)
+        .push<Activity?>(ActivityFormPage.route(backlogItem: item));
+    if (activity == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _itemsFuture = context.read<BacklogRepository>().fetchItems();
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('"${activity.name}" virou atividade do projeto.'),
         ),
       );
   }
@@ -112,7 +133,10 @@ class _BacklogPageState extends State<BacklogPage> {
               itemCount: items.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
-                return BacklogItemCard(item: items[index]);
+                return BacklogItemCard(
+                  item: items[index],
+                  onConvert: () => _promoteToActivity(items[index]),
+                );
               },
             ),
           );

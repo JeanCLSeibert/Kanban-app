@@ -35,4 +35,12 @@ class FakeBacklogRepository implements BacklogRepository {
     _items.add(createdItem);
     return createdItem;
   }
+
+  Future<void> remove(String id) async {
+    final initialLength = _items.length;
+    _items.removeWhere((item) => item.id == id);
+    if (_items.length == initialLength) {
+      throw const BacklogRepositoryException('Item do backlog não encontrado.');
+    }
+  }
 }

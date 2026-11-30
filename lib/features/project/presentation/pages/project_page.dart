@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:kanban/app/common/widgets/project_header.dart';
 import 'package:kanban/features/activities/presentation/widget/activity_card.dart';
+import 'package:kanban/features/activities/presentation/pages/activity_details_page.dart';
+import 'package:kanban/features/activities/presentation/pages/activity_form_page.dart';
 import 'package:kanban/features/activities/domain/activity.dart';
 import 'package:kanban/features/activities/domain/activity_repository.dart';
 import 'package:kanban/features/backlog/presentation/pages/backlog_page.dart';
 import 'package:kanban/features/profile/presentation/profile_controller.dart';
 import 'package:kanban/features/progress/presentation/progress_controller.dart';
+import 'package:kanban/features/progress/domain/repositories/progress_repository.dart';
+import 'package:kanban/features/progress/presentation/toggle_activity_execution.dart';
 import 'package:provider/provider.dart';
 
 class ProjectPage extends StatefulWidget {
@@ -35,6 +39,66 @@ class _ProjectPageState extends State<ProjectPage> {
     await _activitiesFuture;
   }
 
+  Future<void> _openNewActivity() async {
+    final activity = await Navigator.of(context)
+        .push<Activity?>(ActivityFormPage.route());
+    if (activity == null || !mounted) {
+      return;
+    }
+
+    setState(_reloadActivities);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Atividade cadastrada.')));
+  }
+
+  Future<void> _openBacklog() async {
+    await Navigator.of(context).push(BacklogPage.route());
+    if (mounted) {
+      setState(_reloadActivities);
+    }
+  }
+
+  Future<void> _toggleProgress(Activity activity) async {
+    try {
+      await toggleActivityExecution(context, activity);
+    } on ProgressRepositoryException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } catch (error) {
+      debugPrint('Falha ao alterar execução da atividade: $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Não foi possível registrar a execução.'),
+            ),
+          );
+      }
+    }
+  }
+
+  Future<void> _openActivityDetails(Activity activity) async {
+    final completed = await Navigator.of(context).push<Activity?>(
+      ActivityDetailsPage.route(
+        activity: activity,
+        heroTag: 'activity-project-${activity.activtyId}',
+      ),
+    );
+    if (completed == null || !mounted) {
+      return;
+    }
+
+    setState(_reloadActivities);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Atividade concluída.')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final profile = context.watch<ProfileController>().profile;
@@ -53,12 +117,22 @@ class _ProjectPageState extends State<ProjectPage> {
             ),
           Align(
             alignment: Alignment.centerRight,
-            child: OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(BacklogPage.route());
-              },
-              icon: const Icon(Icons.view_kanban_outlined),
-              label: const Text('Abrir backlog'),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: _openNewActivity,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nova atividade'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _openBacklog,
+                  icon: const Icon(Icons.view_kanban_outlined),
+                  label: const Text('Abrir backlog'),
+                ),
+              ],
             ),
           ),
           FutureBuilder<List<Activity>>(
@@ -90,10 +164,12 @@ class _ProjectPageState extends State<ProjectPage> {
                             isInProgress: inProgress.isInProgress(
                               activity.activtyId,
                             ),
+                            isBusy: inProgress.isBusy(activity.activtyId),
+                            spentHours: inProgress.spentHoursFor(activity),
+                            heroTag: 'activity-project-${activity.activtyId}',
+                            onTap: () => _openActivityDetails(activity),
                             onInProgressToggle: () {
-                              context.read<ProgressController>().forward(
-                                activity,
-                              );
+                              _toggleProgress(activity);
                             },
                           ),
                         ),

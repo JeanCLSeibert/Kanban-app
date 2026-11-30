@@ -6,23 +6,30 @@ class ChangeProgressButton extends StatelessWidget {
     required this.activityName,
     required this.isInProgress,
     required this.onPressed,
+    this.isBusy = false,
   });
 
   final String activityName;
   final bool isInProgress;
   final VoidCallback onPressed;
-  
+  final bool isBusy;
+
   @override
   Widget build(BuildContext context) {
     final label = isInProgress
-    ? 'Parar de executar $activityName'
-    : 'Executar $activityName';
+        ? 'Parar de executar $activityName'
+        : 'Executar $activityName';
 
     return IconButton(
       tooltip: label,
-      onPressed: onPressed,
+      onPressed: isBusy ? null : onPressed,
       color: isInProgress ? Colors.red.shade700 : null,
-      icon: Icon(isInProgress ? Icons.pause : Icons.play_arrow),
+      icon: isBusy
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(isInProgress ? Icons.pause : Icons.play_arrow),
     );
   }
 }

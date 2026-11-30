@@ -1,11 +1,26 @@
 import 'package:kanban/features/activities/domain/activity.dart';
 
+import '../activity_execution.dart';
+
 abstract interface class ProgressRepository {
-  Future<List<Activity>> loadAll();
+  Future<List<ActiveActivityExecution>> loadActiveExecutions();
 
-  Future<bool> isInProgress(String activityId);
+  Future<List<ActivityExecution>> fetchExecutions(String activityId);
 
-  Future<void> add(Activity activity, {DateTime? savedAt});
+  Future<ActivityExecution> start(Activity activity);
 
-  Future<void> remove(String activityId);
+  Future<ActivityExecution> finish(
+    String activityId, {
+    DateTime? finishedAt,
+  });
+}
+
+class ProgressRepositoryException implements Exception {
+  const ProgressRepositoryException(this.message, {this.cause});
+
+  final String message;
+  final Object? cause;
+
+  @override
+  String toString() => 'ProgressRepositoryException: $message';
 }

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:kanban/app/config/supabase_config.dart';
 import 'package:kanban/app/kanban.dart';
@@ -9,7 +7,9 @@ import 'package:kanban/features/activities/domain/activity_repository.dart';
 import 'package:kanban/features/backlog/data/fake_backlog_repository.dart';
 import 'package:kanban/features/backlog/data/supabase_backlog_repository.dart';
 import 'package:kanban/features/backlog/domain/backlog_repository.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:kanban/features/progress/data/repositories/fake_progress_repository.dart';
+import 'package:kanban/features/progress/data/repositories/supabase_progress_repository.dart';
+import 'package:kanban/features/progress/domain/repositories/progress_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _useFakeRepositories = bool.fromEnvironment(
@@ -21,16 +21,17 @@ Future<void> main() async {
   // Necessário antes de qualquer plugin (o Supabase guarda a sessão no aparelho).
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (!Platform.isAndroid && !Platform.isIOS) {
-    databaseFactory = databaseFactoryFfi;
-  }
-
   late final ActivityRepository activityRepository;
   late final BacklogRepository backlogRepository;
+  late final ProgressRepository progressRepository;
 
   if (_useFakeRepositories) {
-    activityRepository = const FakeActivityRepository();
-    backlogRepository = FakeBacklogRepository();
+    final fakeBacklogRepository = FakeBacklogRepository();
+    activityRepository = FakeActivityRepository(
+      removeBacklogItem: fakeBacklogRepository.remove,
+    );
+    backlogRepository = fakeBacklogRepository;
+    progressRepository = FakeProgressRepository();
   } else {
     final config = SupabaseConfig.fromEnvironment();
     final problems = config.problems;
@@ -51,12 +52,14 @@ Future<void> main() async {
     final client = Supabase.instance.client;
     activityRepository = SupabaseActivityRepository(client);
     backlogRepository = SupabaseBacklogRepository(client);
+    progressRepository = SupabaseProgressRepository(client);
   }
 
   runApp(
     KanbanApp(
       activityRepository: activityRepository,
       backlogRepository: backlogRepository,
+      progressRepository: progressRepository,
     ),
   );
 }

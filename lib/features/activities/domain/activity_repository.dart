@@ -1,4 +1,8 @@
 import 'package:kanban/features/activities/domain/activity.dart';
+import 'package:kanban/features/activities/domain/activity_image.dart';
+import 'package:kanban/features/activities/domain/activity_image_upload.dart';
+import 'package:kanban/features/activities/domain/new_activity.dart';
+import 'package:kanban/features/backlog/domain/backlog_item.dart';
 
 /// Contrato usado pelas telas para carregar o catálogo de atividades.
 abstract interface class ActivityRepository {
@@ -6,6 +10,16 @@ abstract interface class ActivityRepository {
   /// Falhas de rede, servidor, timeout ou dados inesperados lançam
   /// [ActivityRepositoryException].
   Future<List<Activity>> fetchCurrentProject();
+
+  Future<Activity> insert(NewActivity activity);
+
+  Future<Activity> promoteBacklogItem(BacklogItem item, NewActivity activity);
+
+  Future<Activity> completeActivity(String activityId);
+
+  Future<List<ActivityImage>> fetchImages(String activityId);
+
+  Future<ActivityImage> addImage(String activityId, ActivityImageUpload image);
 }
 
 class ActivityRepositoryException implements Exception {

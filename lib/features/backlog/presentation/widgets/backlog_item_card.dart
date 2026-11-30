@@ -6,9 +6,10 @@ import '../../domain/backlog_item.dart';
 import '../../domain/backlog_item_status.dart';
 
 class BacklogItemCard extends StatelessWidget {
-  const BacklogItemCard({super.key, required this.item});
+  const BacklogItemCard({super.key, required this.item, this.onConvert});
 
   final BacklogItem item;
+  final VoidCallback? onConvert;
 
   String get _priorityLabel => switch (item.priority) {
     1 => 'Alta',
@@ -47,6 +48,17 @@ class BacklogItemCard extends StatelessWidget {
                 _ItemMetadata(icon: Icons.circle_outlined, label: _statusLabel),
               ],
             ),
+            if (onConvert != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerRight,
+                child: OutlinedButton.icon(
+                  onPressed: onConvert,
+                  icon: const Icon(Icons.arrow_forward),
+                  label: const Text('Transformar em atividade'),
+                ),
+              ),
+            ],
           ],
         ),
       ),

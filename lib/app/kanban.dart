@@ -7,7 +7,7 @@ import 'package:kanban/features/explore/presentation/explore_controller.dart';
 import 'package:kanban/features/profile/data/local_profile_repository.dart';
 import 'package:kanban/features/profile/domain/repositories/profile_repository.dart';
 import 'package:kanban/features/profile/presentation/profile_controller.dart';
-import 'package:kanban/features/progress/data/repositories/sqlite_progress_repository.dart';
+import 'package:kanban/features/progress/domain/repositories/progress_repository.dart';
 import 'package:kanban/features/progress/presentation/progress_controller.dart';
 import 'package:provider/provider.dart';
 
@@ -19,11 +19,13 @@ class KanbanApp extends StatelessWidget {
     this.profileRepository,
     required this.activityRepository,
     required this.backlogRepository,
+    required this.progressRepository,
   });
 
   final ProfileRepository? profileRepository;
   final ActivityRepository activityRepository;
   final BacklogRepository backlogRepository;
+  final ProgressRepository progressRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -31,12 +33,14 @@ class KanbanApp extends StatelessWidget {
       providers: [
         Provider<ActivityRepository>.value(value: activityRepository),
         Provider<BacklogRepository>.value(value: backlogRepository),
+        Provider<ProgressRepository>.value(value: progressRepository),
         ChangeNotifierProvider<ProfileController>(
           create: (_) =>
               ProfileController(profileRepository ?? LocalProfileRepository()),
         ),
         ChangeNotifierProvider<ProgressController>(
-          create: (_) => ProgressController(SqliteProgressRepository()),
+          create: (context) =>
+              ProgressController(context.read<ProgressRepository>()),
         ),
         ChangeNotifierProvider<ExploreController>(
           create: (_) => ExploreController(),
