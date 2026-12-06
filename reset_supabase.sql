@@ -15,6 +15,7 @@ drop function if exists public.finish_activity_execution(uuid);
 drop function if exists public.finish_activity_execution(uuid, timestamptz);
 drop function if exists public.add_activity_execution_time();
 drop function if exists public.complete_activity(uuid);
+drop function if exists public.update_activity_status(uuid, text);
 drop function if exists public.promote_backlog_item_to_activity(uuid, text, smallint, numeric);
 drop function if exists public.promote_backlog_item_to_activity(
     uuid,
@@ -253,6 +254,53 @@ begin
 end;
 $$;
 
+create function public.update_activity_status(
+    p_activity_id uuid,
+    p_status text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+    activity public.activities;
+begin
+    if p_status is null or p_status not in ('planned', 'in_progress') then
+        raise exception 'Status inválido para movimentação.';
+    end if;
+
+    select *
+    into activity
+    from public.activities
+    where id = p_activity_id
+    for update;
+
+    if not found then
+        raise exception 'A atividade não foi encontrada.';
+    end if;
+    if activity.status = 'done' then
+        raise exception 'Uma atividade concluída não pode ser movida.';
+    end if;
+
+    update public.activities
+    set status = p_status
+    where id = p_activity_id
+    returning * into activity;
+
+    return jsonb_build_object(
+        'id', activity.id,
+        'name', activity.name,
+        'status', activity.status,
+        'planned_hours', activity.planned_hours,
+        'spent_hours', activity.spent_hours,
+        'priority', activity.priority,
+        'observation', activity.observation,
+        'due_date', activity.due_date
+    );
+end;
+$$;
+
 create function public.finish_activity_execution(
     p_activity_id uuid,
     p_finished_at timestamptz default null
@@ -301,9 +349,11 @@ $$;
 
 revoke all on function public.start_activity_execution(uuid) from public;
 revoke all on function public.complete_activity(uuid) from public;
+revoke all on function public.update_activity_status(uuid, text) from public;
 revoke all on function public.finish_activity_execution(uuid, timestamptz) from public;
 grant execute on function public.start_activity_execution(uuid) to anon, authenticated;
 grant execute on function public.complete_activity(uuid) to anon, authenticated;
+grant execute on function public.update_activity_status(uuid, text) to anon, authenticated;
 grant execute on function public.finish_activity_execution(uuid, timestamptz) to anon, authenticated;
 
 create table public.backlog_items (

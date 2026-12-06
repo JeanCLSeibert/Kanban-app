@@ -103,6 +103,37 @@ class FakeActivityRepository implements ActivityRepository {
   }
 
   @override
+  Future<Activity> updateActivityStatus(
+    String activityId,
+    ActivityStatus status,
+  ) async {
+    await Future<void>.delayed(delay);
+    if (status == ActivityStatus.done) {
+      throw const ActivityRepositoryException(
+        'Use a conclusão para mover a atividade para Feito.',
+      );
+    }
+
+    final index = _activities.indexWhere(
+      (activity) => activity.activtyId == activityId,
+    );
+    if (index == -1) {
+      throw const ActivityRepositoryException(
+        'A atividade não foi encontrada.',
+      );
+    }
+    if (_activities[index].status == ActivityStatus.done) {
+      throw const ActivityRepositoryException(
+        'Uma atividade concluída não pode ser movida.',
+      );
+    }
+
+    final updated = _withStatus(_activities[index], status);
+    _activities[index] = updated;
+    return updated;
+  }
+
+  @override
   Future<Activity> completeActivity(String activityId) async {
     await Future<void>.delayed(delay);
     final index = _activities.indexWhere(
@@ -115,16 +146,7 @@ class FakeActivityRepository implements ActivityRepository {
     }
 
     final activity = _activities[index];
-    final completed = Activity(
-      activtyId: activity.activtyId,
-      name: activity.name,
-      status: ActivityStatus.done,
-      plannedHours: activity.plannedHours,
-      spentHours: activity.spentHours,
-      priority: activity.priority,
-      observation: activity.observation,
-      dueDate: activity.dueDate,
-    );
+    final completed = _withStatus(activity, ActivityStatus.done);
     _activities[index] = completed;
     return completed;
   }
@@ -169,6 +191,19 @@ class FakeActivityRepository implements ActivityRepository {
       priority: newActivity.priority,
       observation: newActivity.observation,
       dueDate: newActivity.dueDate,
+    );
+  }
+
+  Activity _withStatus(Activity activity, ActivityStatus status) {
+    return Activity(
+      activtyId: activity.activtyId,
+      name: activity.name,
+      status: status,
+      plannedHours: activity.plannedHours,
+      spentHours: activity.spentHours,
+      priority: activity.priority,
+      observation: activity.observation,
+      dueDate: activity.dueDate,
     );
   }
 }

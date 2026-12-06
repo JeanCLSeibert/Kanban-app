@@ -9,6 +9,7 @@ import 'package:kanban/features/activities/domain/activity_image.dart';
 import 'package:kanban/features/activities/domain/activity_image_upload.dart';
 import 'package:kanban/features/activities/domain/activity_repository.dart';
 import 'package:kanban/features/activities/domain/activity_status.dart';
+import 'package:kanban/features/activities/presentation/widgets/confirm_activity_completion_dialog.dart';
 import 'package:kanban/features/progress/domain/activity_execution.dart';
 import 'package:kanban/features/progress/domain/repositories/progress_repository.dart';
 import 'package:kanban/features/progress/presentation/progress_controller.dart';
@@ -113,6 +114,14 @@ class _ActivityDetailsPageState extends State<ActivityDetailsPage> {
 
     setState(() => _isCompleting = true);
     try {
+      final confirmed = await confirmActivityCompletion(
+        context,
+        widget.activity.name,
+      );
+      if (!confirmed || !mounted) {
+        return;
+      }
+
       final controller = context.read<ProgressController>();
       if (controller.isInProgress(widget.activity.activtyId)) {
         final stopped = await toggleActivityExecution(context, widget.activity);

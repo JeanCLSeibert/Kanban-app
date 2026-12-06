@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kanban/features/activities/domain/activity_repository.dart';
 import 'package:kanban/features/profile/presentation/pages/profile_page.dart';
+import 'package:kanban/features/project/presentation/pages/kanban_board_page.dart';
 import 'package:kanban/features/project/presentation/pages/project_page.dart';
 import 'package:provider/provider.dart';
 
@@ -26,6 +27,10 @@ class _AppShellState extends State<AppShell> {
     final tabs = [
       HomePage(onOpenProject: () => _onDestinationSelected(1)),
       ProjectPage(repository: activityRepository),
+      KanbanBoardPage(
+        repository: activityRepository,
+        isSelected: _selectedIndex == 2,
+      ),
       const ProfilePage(),
     ];
 
@@ -51,6 +56,11 @@ class _AppShellState extends State<AppShell> {
               icon: Icon(Icons.explore_outlined),
               selectedIcon: Icon(Icons.explore),
               label: 'Projeto',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.view_kanban_outlined),
+              selectedIcon: Icon(Icons.view_kanban),
+              label: 'Quadro',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),

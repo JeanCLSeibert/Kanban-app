@@ -22,12 +22,18 @@ horário corrigido e `sql/07_activity_observation_and_due_date.sql` para
 adicionar observação e prazo. Por fim, execute
 `sql/08_activity_completion.sql` para habilitar a conclusão de atividades e
 `sql/09_activity_images.sql` para configurar a galeria de imagens no Storage.
+Execute `sql/10_activity_status_update.sql` para habilitar a movimentação entre
+os status Planejado e Executando pelo quadro.
 
 Na aba **Projeto**, use **Nova atividade** para cadastrar uma atividade com
 estimativa, prioridade e, opcionalmente, observação e prazo. Esses dados são
 exibidos no detalhe quando preenchidos. Na tela do backlog, **Transformar em atividade**
 preenche os dados a partir do item, preserva a prioridade e remove o item
 original somente quando a criação termina com sucesso.
+
+Na aba **Quadro**, segure um card e arraste-o entre Planejado e Executando.
+Mover um card para Feito pede confirmação; atividades concluídas ficam
+bloqueadas para movimentação.
 
 No detalhe da atividade, **Adicionar imagem** abre a galeria do dispositivo.
 Após confirmar a prévia, o arquivo é enviado ao bucket `activities` e seu

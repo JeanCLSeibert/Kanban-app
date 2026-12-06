@@ -8,6 +8,7 @@ import '../domain/activity.dart';
 import '../domain/activity_image.dart';
 import '../domain/activity_image_upload.dart';
 import '../domain/activity_repository.dart';
+import '../domain/activity_status.dart';
 import '../domain/new_activity.dart';
 import 'activity_json.dart';
 
@@ -88,6 +89,40 @@ class SupabaseActivityRepository implements ActivityRepository {
     return _guard('concluir a atividade', () async {
       final response = await _client
           .rpc('complete_activity', params: {'p_activity_id': activityId})
+          .timeout(requestTimeout);
+      if (response is! Map) {
+        throw const FormatException('Resposta de atividade inválida.');
+      }
+      return activityFromJson(Map<String, dynamic>.from(response));
+    });
+  }
+
+  @override
+  Future<Activity> updateActivityStatus(
+    String activityId,
+    ActivityStatus status,
+  ) {
+    return _guard('alterar o status da atividade', () async {
+      if (status == ActivityStatus.done) {
+        throw const FormatException(
+          'Atividades devem ser concluídas pela ação de conclusão.',
+        );
+      }
+
+      final response = await _client
+          .rpc(
+            'update_activity_status',
+            params: {
+              'p_activity_id': activityId,
+              'p_status': switch (status) {
+                ActivityStatus.planned => 'planned',
+                ActivityStatus.inProgress => 'in_progress',
+                ActivityStatus.done => throw StateError(
+                  'Status concluído não pode ser movido.',
+                ),
+              },
+            },
+          )
           .timeout(requestTimeout);
       if (response is! Map) {
         throw const FormatException('Resposta de atividade inválida.');
