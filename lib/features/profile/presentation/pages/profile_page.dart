@@ -48,7 +48,7 @@ class ProfilePage extends StatelessWidget {
                     StatusMessage(
                       icon: Icons.tune,
                       message:
-                          'Conte o que você precisa evitar '
+                          'Conte o que você gostaria de fazer '
                           'para personalizar o Kanban.',
                       actionLabel: 'Completar perfil',
                       onAction: () => _openForm(context),

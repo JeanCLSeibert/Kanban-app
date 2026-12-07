@@ -4,7 +4,7 @@ import 'package:kanban/app/theme/app_theme.dart';
 import 'package:kanban/features/activities/domain/activity_repository.dart';
 import 'package:kanban/features/backlog/domain/backlog_repository.dart';
 import 'package:kanban/features/explore/presentation/explore_controller.dart';
-import 'package:kanban/features/profile/data/local_profile_repository.dart';
+import 'package:kanban/features/profile/data/sqlite_profile_repository.dart';
 import 'package:kanban/features/profile/domain/repositories/profile_repository.dart';
 import 'package:kanban/features/profile/presentation/profile_controller.dart';
 import 'package:kanban/features/progress/domain/repositories/progress_repository.dart';
@@ -36,7 +36,7 @@ class KanbanApp extends StatelessWidget {
         Provider<ProgressRepository>.value(value: progressRepository),
         ChangeNotifierProvider<ProfileController>(
           create: (_) =>
-              ProfileController(profileRepository ?? LocalProfileRepository()),
+              ProfileController(profileRepository ?? SqliteProfileRepository()),
         ),
         ChangeNotifierProvider<ProgressController>(
           create: (context) =>
