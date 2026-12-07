@@ -104,82 +104,84 @@ class _ProjectPageState extends State<ProjectPage> {
     final profile = context.watch<ProfileController>().profile;
     final inProgress = context.watch<ProgressController>();
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (profile.project != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: ProjectHeader(projectName: profile.project!),
-            ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
-                  onPressed: _openNewActivity,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Nova atividade'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _openBacklog,
-                  icon: const Icon(Icons.view_kanban_outlined),
-                  label: const Text('Abrir backlog'),
-                ),
-              ],
-            ),
-          ),
-          FutureBuilder<List<Activity>>(
-            future: _activitiesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const CircularProgressIndicator();
-              }
-
-              if (snapshot.hasError) {
-                return Text('Erro ao carregar atividades');
-              }
-
-              final activities = snapshot.data ?? [];
-              if (activities.isEmpty) {
-                return const Text('Nenhuma atividade encontrada');
-              }
-              return Expanded(
-                child: RefreshIndicator(
-                  onRefresh: _refreshActivities,
-                  child: ListView(
-                    padding: const EdgeInsets.only(top: 8, bottom: 24),
-                    children: [
-                      for (final activity in activities)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: ActivityCard(
-                            activity: activity,
-                            isInProgress: inProgress.isInProgress(
-                              activity.activtyId,
-                            ),
-                            isBusy: inProgress.isBusy(activity.activtyId),
-                            spentHours: inProgress.spentHoursFor(activity),
-                            heroTag: 'activity-project-${activity.activtyId}',
-                            onTap: () => _openActivityDetails(activity),
-                            onInProgressToggle: () {
-                              _toggleProgress(activity);
-                            },
-                          ),
-                        ),
-                    ],
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (profile.project != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: ProjectHeader(projectName: profile.project!),
+              ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    onPressed: _openNewActivity,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Nova atividade'),
                   ),
-                ),
-              );
-            },
-          ),
-        ],
+                  OutlinedButton.icon(
+                    onPressed: _openBacklog,
+                    icon: const Icon(Icons.view_kanban_outlined),
+                    label: const Text('Abrir backlog'),
+                  ),
+                ],
+              ),
+            ),
+            FutureBuilder<List<Activity>>(
+              future: _activitiesFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const CircularProgressIndicator();
+                }
+
+                if (snapshot.hasError) {
+                  return Text('Erro ao carregar atividades');
+                }
+
+                final activities = snapshot.data ?? [];
+                if (activities.isEmpty) {
+                  return const Text('Nenhuma atividade encontrada');
+                }
+                return Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _refreshActivities,
+                    child: ListView(
+                      padding: const EdgeInsets.only(top: 8, bottom: 24),
+                      children: [
+                        for (final activity in activities)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: ActivityCard(
+                              activity: activity,
+                              isInProgress: inProgress.isInProgress(
+                                activity.activtyId,
+                              ),
+                              isBusy: inProgress.isBusy(activity.activtyId),
+                              spentHours: inProgress.spentHoursFor(activity),
+                              heroTag: 'activity-project-${activity.activtyId}',
+                              onTap: () => _openActivityDetails(activity),
+                              onInProgressToggle: () {
+                                _toggleProgress(activity);
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -65,6 +65,11 @@ class _KanbanBoardPageState extends State<KanbanBoardPage> {
       return;
     }
 
+    final progress = context.read<ProgressController>();
+    if (progress.isBusy(activity.activtyId)) {
+      return;
+    }
+
     setState(() => _busyActivityIds.add(activity.activtyId));
     try {
       if (status == ActivityStatus.done) {
@@ -76,7 +81,6 @@ class _KanbanBoardPageState extends State<KanbanBoardPage> {
           return;
         }
 
-        final progress = context.read<ProgressController>();
         if (progress.isInProgress(activity.activtyId)) {
           final stopped = await toggleActivityExecution(context, activity);
           if (!mounted || stopped != false) {
@@ -85,10 +89,22 @@ class _KanbanBoardPageState extends State<KanbanBoardPage> {
         }
         await widget.repository.completeActivity(activity.activtyId);
       } else {
-        await widget.repository.updateActivityStatus(
+        if (status == ActivityStatus.planned &&
+            progress.isInProgress(activity.activtyId)) {
+          final stopped = await toggleActivityExecution(context, activity);
+          if (!mounted || stopped != false) {
+            return;
+          }
+        }
+
+        final updatedActivity = await widget.repository.updateActivityStatus(
           activity.activtyId,
           status,
         );
+        if (status == ActivityStatus.inProgress &&
+            !progress.isInProgress(activity.activtyId)) {
+          await progress.forward(updatedActivity);
+        }
       }
 
       if (mounted) {
@@ -105,7 +121,10 @@ class _KanbanBoardPageState extends State<KanbanBoardPage> {
         _showMessage(error.message);
       }
     } on ProgressRepositoryException catch (error) {
-      _showMessage(error.message);
+      if (mounted) {
+        setState(_reloadActivities);
+        _showMessage(error.message);
+      }
     } catch (error) {
       debugPrint('Falha ao mover atividade no quadro: $error');
       _showMessage('Não foi possível atualizar o status da atividade.');

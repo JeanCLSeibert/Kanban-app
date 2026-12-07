@@ -77,25 +77,8 @@ class _HomePageState extends State<HomePage> {
         slivers: [
           SliverAppBar(
             pinned: true,
-            expandedHeight: 128,
             backgroundColor: AppColors.background,
             title: const Text('Kanban'),
-            flexibleSpace: FlexibleSpaceBar(
-              titlePadding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                0,
-                horizontalPadding,
-                AppSpacing.sm,
-              ),
-              title: Text(
-                _greeting(profile),
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppColors.navy,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              background: Container(color: AppColors.background),
-            ),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
@@ -106,6 +89,16 @@ class _HomePageState extends State<HomePage> {
             ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: Text(
+                    _greeting(profile),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.navy,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
                 if (profile.project != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),

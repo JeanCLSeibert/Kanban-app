@@ -165,29 +165,31 @@ class _OnboardingPageState extends State<OnboardingPage>
           ),
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(24),
-        child: FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.navy,
-            foregroundColor: Colors.white,
-            // padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.navy,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
-          ),
-          onPressed: _nextPage,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            transitionBuilder: (child, animation) {
-              return FadeTransition(opacity: animation, child: child);
-            },
-            child: Text(
-              _currentPage < OnboardingPage.items.length - 1
-                  ? 'Próximo'
-                  : 'Começar',
-              key: ValueKey<int>(_currentPage),
-              style: const TextStyle(fontSize: 16),
+            onPressed: _nextPage,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              transitionBuilder: (child, animation) {
+                return FadeTransition(opacity: animation, child: child);
+              },
+              child: Text(
+                _currentPage < OnboardingPage.items.length - 1
+                    ? 'Próximo'
+                    : 'Começar',
+                key: ValueKey<int>(_currentPage),
+                style: const TextStyle(fontSize: 16),
+              ),
             ),
           ),
         ),
